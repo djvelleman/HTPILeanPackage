@@ -1178,15 +1178,9 @@ theorem Cantor's_theorem : ¬ctble (Set Nat) := by
   have h5 : n ∈ D ↔ n ∉ f n := by rfl
   have h6 : f n = F nJ := fe_elt F ∅ nJ
   rewrite [h6, h4] at h5      --h5 : n ∈ D ↔ n ∉ D
-  by_cases h7 : n ∈ D
-  · -- Case 1. h7 : n ∈ D
-    contradict h7
-    show n ∉ D from h5.ltr h7
-    done
-  · -- Case 2. h7 : n ∉ D
-    contradict h7
-    show n ∈ D from h5.rtl h7
-    done
+  bicond_neg at h5            --h5 : ¬(n ∉ D ↔ n ∉ D)
+  have h7 : n ∉ D ↔ n ∉ D := by rfl
+  show False from h5 h7
   done
 
 /- Section 8.3 -/
