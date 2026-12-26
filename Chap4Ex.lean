@@ -11,7 +11,7 @@ theorem Exercise_4_2_9b {A B C : Type} (R : Set (A × B))
     (S : Set (B × C)) : Ran R ⊆ Dom S → Dom (comp S R) = Dom R := sorry
 
 -- 3.
---Fill in the blank to get a correct theorem and then prove the theorem
+--Fill in the blank to get a correct theorem and then prove the theorem.
 theorem Exercise_4_2_9c {A B C : Type} (R : Set (A × B))
     (S : Set (B × C)) : ___ → Ran (comp S R) = Ran S := sorry
 
@@ -21,19 +21,19 @@ theorem Exercise_4_2_12a {A B C : Type}
     (comp S R) \ (comp T R) ⊆ comp (S \ T) R := sorry
 
 -- 5.
---You won't be able to complete this proof
+--You won't be able to complete this proof.
 theorem Exercise_4_2_12b {A B C : Type}
     (R : Set (A × B)) (S T : Set (B × C)) :
     comp (S \ T) R ⊆ (comp S R) \ (comp T R) := sorry
 
 -- 6.
---You might not be able to complete this proof
+--You might not be able to complete this proof.
 theorem Exercise_4_2_14c {A B C : Type}
     (R : Set (A × B)) (S T : Set (B × C)) :
     comp (S ∩ T) R = (comp S R) ∩ (comp T R) := sorry
 
 -- 7.
---You might not be able to complete this proof
+--You might not be able to complete this proof.
 theorem Exercise_4_2_14d {A B C : Type}
     (R : Set (A × B)) (S T : Set (B × C)) :
     comp (S ∪ T) R = (comp S R) ∪ (comp T R) := sorry
@@ -74,19 +74,19 @@ theorem Exercise_4_3_20 {A : Type} (R : BinRel A) (S : BinRel (Set A))
     transitive R → transitive S := sorry
 
 -- 8.
---You might not be able to complete this proof
+--You might not be able to complete this proof.
 theorem Exercise_4_3_13b {A : Type}
     (R1 R2 : BinRel A) (h1 : symmetric R1) (h2 : symmetric R2) :
     symmetric (RelFromExt ((extension R1) ∪ (extension R2))) := sorry
 
 -- 9.
---You might not be able to complete this proof
+--You might not be able to complete this proof.
 theorem Exercise_4_3_13c {A : Type}
     (R1 R2 : BinRel A) (h1 : transitive R1) (h2 : transitive R2) :
     transitive (RelFromExt ((extension R1) ∪ (extension R2))) := sorry
 
 -- 10.
---You might not be able to complete this proof
+--You might not be able to complete this proof.
 theorem Exercise_4_3_19 {A : Type} (R : BinRel A) (S : BinRel (Set A))
     (h : ∀ (X Y : Set A), S X Y ↔ ∃ (x y : A), x ∈ X ∧ y ∈ Y ∧ R x y) :
     transitive R → transitive S := sorry
@@ -101,7 +101,7 @@ theorem Theorem_4_4_6_1 {A : Type} (R : BinRel A) (B : Set A) (b : A)
     ∀ (c : A), smallestElt R c B → b = c := sorry
 
 -- 3.
---If F is a set of sets, then ⋃₀ F is the lub of F in the subset ordering
+--If F is a set of sets, then ⋃₀ F is the lub of F in the subset ordering.
 theorem Theorem_4_4_11 {A : Type} (F : Set (Set A)) :
     lub (sub A) (⋃₀ F) F := sorry
 

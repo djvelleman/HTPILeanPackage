@@ -19,14 +19,14 @@ theorem Exercise_5_1_14a
     reflexive S → reflexive R := sorry
 
 -- 4.
---You might not be able to complete this proof
+--You might not be able to complete this proof.
 theorem Exercise_5_1_15a
     {A B : Type} (f : A → B) (R : BinRel A) (S : BinRel B)
     (h : ∀ (x y : B), S x y ↔ ∃ (u v : A), f u = x ∧ f v = y ∧ R u v) :
     reflexive R → reflexive S := sorry
 
 -- 5.
---You might not be able to complete this proof
+--You might not be able to complete this proof.
 theorem Exercise_5_1_15c
     {A B : Type} (f : A → B) (R : BinRel A) (S : BinRel B)
     (h : ∀ (x y : B), S x y ↔ ∃ (u v : A), f u = x ∧ f v = y ∧ R u v) :

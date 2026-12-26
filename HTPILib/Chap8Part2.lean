@@ -32,20 +32,15 @@ def set_rp_below (m : Nat) : Set Nat := {n : Nat | rel_prime m n ∧ n < m}
 def func_prod {U V W X : Type} (f : U → V) (g : W → X)
   (p : U × W) : V × X := (f p.1, g p.2)
 
-def set_prod {U V : Type} (A : Set U) (B : Set V) : Set (U × V) :=
-  {(a, b) : U × V | a ∈ A ∧ b ∈ B}
-
-notation:75 A:75 " ×ₛ " B:75 => set_prod A B
-
 lemma elt_set_prod {U V : Type} {A : Set U} {B : Set V} (p : ↑A × ↑B) :
-    (p.1.val, p.2.val) ∈ A ×ₛ B := And.intro p.1.property p.2.property
+    (p.1.val, p.2.val) ∈ A ×ˢ B := And.intro p.1.property p.2.property
 
 def prod_type_to_prod_set {U V : Type}
-  (A : Set U) (B : Set V) (p : ↑A × ↑B) : ↑(A ×ₛ B) :=
+  (A : Set U) (B : Set V) (p : ↑A × ↑B) : ↑(A ×ˢ B) :=
   Subtype_elt (elt_set_prod p)
 
 def prod_set_to_prod_type {U V : Type}
-  (A : Set U) (B : Set V) (p : ↑(A ×ₛ B)) : ↑A × ↑B :=
+  (A : Set U) (B : Set V) (p : ↑(A ×ˢ B)) : ↑A × ↑B :=
   (Subtype_elt p.property.left, Subtype_elt p.property.right)
 
 def qr (n a : Nat) : Nat × Nat := (a / n, a % n)
@@ -82,7 +77,7 @@ lemma fnz_even (k : Nat) : fnz (2 * k) = ↑k := by
   have h2 : 0 < 2 := by linarith
   show fnz (2 * k) = ↑k from
     calc fnz (2 * k)
-      _ = ↑(2 * k / 2) := if_pos h1
+      _ = ↑(2 * k / 2) := ite_eq_left h1
       _ = ↑k := by rw [Nat.mul_div_cancel_left k h2]
   done
 
@@ -214,10 +209,10 @@ theorem NxN_equinum_N : (Nat × Nat) ∼ Nat :=
 lemma neb_base (A : Set Nat) : num_elts_below A 0 = 0 := by rfl
 
 lemma neb_step_elt {A : Set Nat} {n : Nat} (h : n ∈ A) :
-    num_elts_below A (n + 1) = num_elts_below A n + 1 := if_pos h
+    num_elts_below A (n + 1) = num_elts_below A n + 1 := ite_eq_left h
 
 lemma neb_step_not_elt {A : Set Nat} {n : Nat} (h : n ∉ A) :
-    num_elts_below A (n + 1) = num_elts_below A n := if_neg h
+    num_elts_below A (n + 1) = num_elts_below A n := ite_eq_right h
 
 lemma neb_increase {A : Set Nat} {n : Nat} (h1 : n ∈ A) :
     ∀ ⦃m : Nat⦄, m ≥ n + 1 → num_elts_below A n < num_elts_below A m := by
@@ -391,24 +386,22 @@ theorem set_nat_ctble (A : Set Nat) : ctble A := by
     done
   done
 
-def Univ (U : Type) : Set U := {x : U | True}
-
-lemma elt_univ {U : Type} (x : U) : x ∈ Univ U := by
+lemma elt_univ {U : Type} (x : U) : x ∈ Set.univ := by
   define   --Goal : True
   trivial
   done
 
 lemma onto_iff_range_eq_univ {U V : Type} (f : U → V) :
-    onto f ↔ range f = Univ V := sorry
+    onto f ↔ range f = Set.univ := sorry
 
-lemma univ_equinum_type (U : Type) : Univ U ∼ U := by
+lemma univ_equinum_type (U : Type) : @Set.univ U ∼ U := by
   set f : U → U := id
   have h1 : one_to_one f := id_one_one U
   have h2 : onto f := id_onto U
-  rewrite [onto_iff_range_eq_univ] at h2  --h2 : range f = Univ U
+  rewrite [onto_iff_range_eq_univ] at h2  --h2 : range f = Set.univ
   have h3 : U ∼ range f := equinum_range h1
   rewrite [h2] at h3
-  show Univ U ∼ U from Theorem_8_1_3_2 h3
+  show Set.univ ∼ U from Theorem_8_1_3_2 h3
   done
 
 lemma ctble_of_ctble_equinum {U V : Type}
@@ -428,9 +421,9 @@ theorem ctble_iff_set_nat_equinum (U : Type) :
       done
     · -- Case 2. h1 : denum U
       rewrite [denum_def] at h1  --h1 : Nat ∼ U
-      have h2 : Univ Nat ∼ Nat := univ_equinum_type Nat
-      apply Exists.intro (Univ Nat)
-      show Univ Nat ∼ U from Theorem_8_1_3_3 h2 h1
+      have h2 : Set.univ ∼ Nat := univ_equinum_type Nat
+      apply Exists.intro (Set.univ)
+      show Set.univ ∼ U from Theorem_8_1_3_3 h2 h1
       done
     done
   · -- (←)
@@ -448,7 +441,7 @@ theorem Theorem_8_1_5_1_to_2 {U : Type} {A : Set U} (h : ctble A) :
   rewrite [ctble_iff_set_nat_equinum] at h  --h : ∃ (J : Set Nat), J ∼ A
   obtain (J : Set Nat) (h3 : J ∼ A) from h
   obtain (f : Nat → U) (h4 : one_one_on f J ∧ image f J = A) from
-    type_to_type_of_equinum h3 a
+    type_to_type_of_equinum a h3
   apply Exists.intro f                      --Goal : A ⊆ range f
   fix y : U
   assume h5 : y ∈ A
@@ -699,28 +692,28 @@ theorem Theorem_8_1_2_1_type {U V W X : Type}
   done
 
 lemma set_prod_def {U V : Type} (A : Set U) (B : Set V) (a : U) (b : V) :
-    (a, b) ∈ A ×ₛ B ↔ a ∈ A ∧ b ∈ B := by rfl
+    (a, b) ∈ A ×ˢ B ↔ a ∈ A ∧ b ∈ B := by rfl
 
 lemma set_prod_equinum_type_prod {U V : Type} (A : Set U) (B : Set V) :
-    ↑(A ×ₛ B) ∼ (↑A × ↑B) := by
-  set F : ↑(A ×ₛ B) → ↑A × ↑B := prod_set_to_prod_type A B
-  set G : ↑A × ↑B → ↑(A ×ₛ B) := prod_type_to_prod_set A B
+    ↑(A ×ˢ B) ∼ (↑A × ↑B) := by
+  set F : ↑(A ×ˢ B) → ↑A × ↑B := prod_set_to_prod_type A B
+  set G : ↑A × ↑B → ↑(A ×ˢ B) := prod_type_to_prod_set A B
   have h1 : F ∘ G = id := by rfl
   have h2 : G ∘ F = id := by rfl
   have h3 : one_to_one F := Theorem_5_3_3_1 F G h2
   have h4 : onto F := Theorem_5_3_3_2 F G h1
-  show ↑(A ×ₛ B) ∼ (↑A × ↑B) from Exists.intro F (And.intro h3 h4)
+  show ↑(A ×ˢ B) ∼ (↑A × ↑B) from Exists.intro F (And.intro h3 h4)
   done
 
 theorem Theorem_8_1_2_1_set
     {U V W X : Type} {A : Set U} {B : Set V} {C : Set W} {D : Set X}
-    (h1 : A ∼ B) (h2 : C ∼ D) : A ×ₛ C ∼ B ×ₛ D := by
-  have h3 : ↑(A ×ₛ C) ∼ (↑A × ↑C) := set_prod_equinum_type_prod A C
+    (h1 : A ∼ B) (h2 : C ∼ D) : A ×ˢ C ∼ B ×ˢ D := by
+  have h3 : ↑(A ×ˢ C) ∼ (↑A × ↑C) := set_prod_equinum_type_prod A C
   have h4 : (↑A × ↑C) ∼ (↑B × ↑D) := Theorem_8_1_2_1_type h1 h2
-  have h5 : ↑(B ×ₛ D) ∼ (↑B × ↑D) := set_prod_equinum_type_prod B D
-  have h6 : (↑B × ↑D) ∼ ↑(B ×ₛ D) := Theorem_8_1_3_2 h5
-  have h7 : ↑(A ×ₛ C) ∼ (↑B × ↑D) := Theorem_8_1_3_3 h3 h4
-  show ↑(A ×ₛ C) ∼ ↑(B ×ₛ D) from Theorem_8_1_3_3 h7 h6
+  have h5 : ↑(B ×ˢ D) ∼ (↑B × ↑D) := set_prod_equinum_type_prod B D
+  have h6 : (↑B × ↑D) ∼ ↑(B ×ˢ D) := Theorem_8_1_3_2 h5
+  have h7 : ↑(A ×ˢ C) ∼ (↑B × ↑D) := Theorem_8_1_3_3 h3 h4
+  show ↑(A ×ˢ C) ∼ ↑(B ×ˢ D) from Theorem_8_1_3_3 h7 h6
   done
 
 lemma qr_def (n a : Nat) : qr n a = (a / n, a % n) := by rfl
@@ -739,22 +732,22 @@ lemma qr_one_one (n : Nat) : one_to_one (qr n) := by
   done
 
 lemma qr_image (m n : Nat) :
-    image (qr n) (I (m * n)) = (I m) ×ₛ (I n) := sorry
+    image (qr n) (I (m * n)) = (I m) ×ˢ (I n) := sorry
 
-lemma I_prod (m n : Nat) : I (m * n) ∼ I m ×ₛ I n := by
+lemma I_prod (m n : Nat) : I (m * n) ∼ I m ×ˢ I n := by
   rewrite [←qr_image m n]
   show I (m * n) ∼ image (qr n) (I (m * n)) from
     equinum_image (one_one_on_of_one_one (qr_one_one n) (I (m * n)))
   done
 
 theorem numElts_prod {U V : Type} {A : Set U} {B : Set V} {m n : Nat}
-    (h1 : numElts A m) (h2 : numElts B n) : numElts (A ×ₛ B) (m * n) := by
+    (h1 : numElts A m) (h2 : numElts B n) : numElts (A ×ˢ B) (m * n) := by
   rewrite [numElts_def] at h1     --h1 : I m ∼ A
   rewrite [numElts_def] at h2     --h2 : I n ∼ B
-  rewrite [numElts_def]           --Goal : I (m * n) ∼ A ×ₛ B
-  have h3 : I m ×ₛ I n ∼ A ×ₛ B := Theorem_8_1_2_1_set h1 h2
-  have h4 : I (m * n) ∼ I m ×ₛ I n := I_prod m n
-  show I (m * n) ∼ A ×ₛ B from Theorem_8_1_3_3 h4 h3
+  rewrite [numElts_def]           --Goal : I (m * n) ∼ A ×ˢ B
+  have h3 : I m ×ˢ I n ∼ A ×ˢ B := Theorem_8_1_2_1_set h1 h2
+  have h4 : I (m * n) ∼ I m ×ˢ I n := I_prod m n
+  show I (m * n) ∼ A ×ˢ B from Theorem_8_1_3_3 h4 h3
   done
 
 lemma mod_mod_def (m n a : Nat) : mod_mod m n a = (a % m, a % n) := by rfl
@@ -807,7 +800,7 @@ lemma mod_elt_set_rp_below {a m : Nat} [NeZero m] (h1 : rel_prime m a) :
 
 lemma mod_mod_image {m n : Nat} (h1 : rel_prime m n) :
     image (mod_mod m n) (set_rp_below (m * n)) =
-      (set_rp_below m) ×ₛ (set_rp_below n) := by
+      (set_rp_below m) ×ˢ (set_rp_below n) := by
   apply Set.ext
   fix (b, c) : Nat × Nat
   apply Iff.intro
@@ -835,7 +828,7 @@ lemma mod_mod_image {m n : Nat} (h1 : rel_prime m n) :
       done
     done
   · -- (←)
-    assume h2 : (b, c) ∈ set_rp_below m ×ₛ set_rp_below n
+    assume h2 : (b, c) ∈ set_rp_below m ×ˢ set_rp_below n
     rewrite [set_prod_def, set_rp_below_def, set_rp_below_def] at h2
       --h2 : (rel_prime m b ∧ b < m) ∧ (rel_prime n c ∧ c < n)
     define
@@ -868,7 +861,7 @@ lemma mod_mod_image {m n : Nat} (h1 : rel_prime m n) :
   done
 
 lemma set_rp_below_prod {m n : Nat} (h1 : rel_prime m n) :
-    set_rp_below (m * n) ∼ (set_rp_below m) ×ₛ (set_rp_below n) := by
+    set_rp_below (m * n) ∼ (set_rp_below m) ×ˢ (set_rp_below n) := by
   rewrite [←mod_mod_image h1]
   show set_rp_below (m * n) ∼
     image (mod_mod m n) (set_rp_below (m * n)) from
@@ -888,9 +881,9 @@ theorem Theorem_7_4_4 {m n : Nat} (h1 : rel_prime m n) :
   have h3 : numElts (set_rp_below n) (phi n) := phi_is_numElts n
   have h4 : numElts (set_rp_below (m * n)) (phi (m * n)) :=
     phi_is_numElts (m * n)
-  have h5 : numElts (set_rp_below m ×ₛ set_rp_below n) (phi (m * n)) :=
+  have h5 : numElts (set_rp_below m ×ˢ set_rp_below n) (phi (m * n)) :=
     eq_numElts_of_equinum (set_rp_below_prod h1) h4
-  have h6 : numElts (set_rp_below m ×ₛ set_rp_below n) (phi m * phi n) :=
+  have h6 : numElts (set_rp_below m ×ˢ set_rp_below n) (phi m * phi n) :=
     numElts_prod h2 h3
   show phi (m * n) = phi m * phi n from Exercise_8_1_6b h5 h6
   done
@@ -903,15 +896,15 @@ theorem ctble_set_of_ctble_type {U : Type}
 theorem NxN_denum : denum (Nat × Nat) := Theorem_8_1_3_2 NxN_equinum_N
 
 theorem Theorem_8_2_1_1 {U V : Type} {A : Set U} {B : Set V}
-    (h1 : ctble A) (h2 : ctble B) : ctble (A ×ₛ B) := by
+    (h1 : ctble A) (h2 : ctble B) : ctble (A ×ˢ B) := by
   rewrite [ctble_iff_set_nat_equinum] at h1
   rewrite [ctble_iff_set_nat_equinum] at h2
   obtain (J : Set Nat) (h3 : J ∼ A) from h1
   obtain (K : Set Nat) (h4 : K ∼ B) from h2
-  have h5 : J ×ₛ K ∼ A ×ₛ B := Theorem_8_1_2_1_set h3 h4
+  have h5 : J ×ˢ K ∼ A ×ˢ B := Theorem_8_1_2_1_set h3 h4
   have h6 : ctble (Nat × Nat) := Or.inr NxN_denum
-  have h7 : ctble (J ×ₛ K) := ctble_set_of_ctble_type h6 (J ×ₛ K)
-  show ctble (A ×ₛ B) from ctble_of_ctble_equinum h5 h7
+  have h7 : ctble (J ×ˢ K) := ctble_set_of_ctble_type h6 (J ×ˢ K)
+  show ctble (A ×ˢ B) from ctble_of_ctble_equinum h5 h7
   done
 
 --From exercises of Section 8.1
@@ -1080,15 +1073,15 @@ lemma seq_cons_one_one (U : Type) : one_to_one (seq_cons U) := by
   done
 
 lemma seq_cons_image {U : Type} (A : Set U) (n : Nat) :
-    image (seq_cons U) (A ×ₛ (seq_by_length A n)) =
+    image (seq_cons U) (A ×ˢ (seq_by_length A n)) =
       seq_by_length A (n + 1) := sorry
 
 lemma Lemma_8_2_4_1 {U : Type} (A : Set U) (n : Nat) :
-    A ×ₛ (seq_by_length A n) ∼ seq_by_length A (n + 1) := by
+    A ×ˢ (seq_by_length A n) ∼ seq_by_length A (n + 1) := by
   rewrite [←seq_cons_image A n]
-  show A ×ₛ seq_by_length A n ∼
-    image (seq_cons U) (A ×ₛ seq_by_length A n) from equinum_image
-    (one_one_on_of_one_one (seq_cons_one_one U) (A ×ₛ (seq_by_length A n)))
+  show A ×ˢ seq_by_length A n ∼
+    image (seq_cons U) (A ×ˢ seq_by_length A n) from equinum_image
+    (one_one_on_of_one_one (seq_cons_one_one U) (A ×ˢ (seq_by_length A n)))
   done
 
 lemma Lemma_8_2_4_2 {U : Type} {A : Set U} (h1 : ctble A) :
@@ -1105,9 +1098,9 @@ lemma Lemma_8_2_4_2 {U : Type} {A : Set U} (h1 : ctble A) :
   · -- Induction Step
     fix n : Nat
     assume ih : ctble (seq_by_length A n)
-    have h2 : A ×ₛ (seq_by_length A n) ∼ seq_by_length A (n + 1) :=
+    have h2 : A ×ˢ (seq_by_length A n) ∼ seq_by_length A (n + 1) :=
       Lemma_8_2_4_1 A n
-    have h3 : ctble (A ×ₛ (seq_by_length A n)) := Theorem_8_2_1_1 h1 ih
+    have h3 : ctble (A ×ˢ (seq_by_length A n)) := Theorem_8_2_1_1 h1 ih
     show ctble (seq_by_length A (n + 1)) from ctble_of_ctble_equinum h2 h3
     done
   done

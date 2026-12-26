@@ -832,14 +832,6 @@ theorem congr_trans {m : Nat} : ∀ {a b c : Int},
     a ≡ b (MOD m) → b ≡ c (MOD m) → a ≡ c (MOD m) := sorry
 
 /- Fundamental properties of congruence classes -/
-lemma cc_eq_iff_val_eq {n : Nat} (X Y : ZMod (n + 1)) :
-    X = Y ↔ X.val = Y.val := Fin.ext_iff
-
-lemma val_nat_eq_mod (n k : Nat) :
-    ([k]_(n + 1)).val = k % (n + 1) := by rfl
-
-lemma val_zero (n : Nat) : ([0]_(n + 1)).val = 0 := by rfl
-
 theorem cc_rep {m : Nat} (X : ZMod m) : ∃ (a : Int), X = [a]_m :=
   match m with
     | 0 => by
@@ -848,116 +840,21 @@ theorem cc_rep {m : Nat} (X : ZMod m) : ∃ (a : Int), X = [a]_m :=
       done
     | n + 1 => by
       apply Exists.intro ↑(X.val)
-      have h1 : X.val < n + 1 := Fin.prop X
-      rewrite [cc_eq_iff_val_eq, val_nat_eq_mod, Nat.mod_eq_of_lt h1]
-      rfl
+      show X = [↑(X.val)]_(n + 1) from (ZMod.natCast_zmod_val X).symm
       done
+
+theorem cc_eq_iff_congr (m : Nat) (a b : Int) :
+    [a]_m = [b]_m ↔ a ≡ b (MOD m) :=
+  calc [a]_m = [b]_m
+    _ ↔ (m : Int) ∣ (b - a) := ZMod.intCast_eq_intCast_iff_dvd_sub a b m
+    _ ↔ b ≡ a (MOD m) := by rfl
+    _ ↔ a ≡ b (MOD m) := Iff.intro congr_symm congr_symm
 
 theorem add_class (m : Nat) (a b : Int) :
     [a]_m + [b]_m = [a + b]_m := (Int.cast_add a b).symm
 
 theorem mul_class (m : Nat) (a b : Int) :
     [a]_m * [b]_m = [a * b]_m := (Int.cast_mul a b).symm
-
-lemma cc_eq_iff_sub_zero (m : Nat) (a b : Int) :
-    [a]_m = [b]_m ↔ [a - b]_m = [0]_m := by
-  apply Iff.intro
-  · -- (→)
-    assume h1 : [a]_m = [b]_m
-    have h2 : a - b = a + (-b) := by ring
-    have h3 : b + (-b) = 0 := by ring
-    show [a - b]_m = [0]_m from
-      calc [a - b]_m
-        _ = [a + (-b)]_m := by rw [h2]
-        _ = [a]_m + [-b]_m := by rw [add_class]
-        _ = [b]_m + [-b]_m := by rw [h1]
-        _ = [b + -b]_m := by rw [add_class]
-        _ = [0]_m := by rw [h3]
-    done
-  · -- (←)
-    assume h1 : [a - b]_m = [0]_m
-    have h2 : b + (a - b) = a := by ring
-    have h3 : b + 0 = b := by ring
-    show [a]_m = [b]_m from
-      calc [a]_m
-        _ = [b + (a - b)]_m := by rw [h2]
-        _ = [b]_m + [a - b]_m := by rw [add_class]
-        _ = [b]_m + [0]_m := by rw [h1]
-        _ = [b + 0]_m := by rw [add_class]
-        _ = [b]_m := by rw [h3]
-    done
-  done
-
-lemma cc_neg_zero_of_cc_zero (m : Nat) (a : Int) :
-    [a]_m = [0]_m → [-a]_m = [0]_m := by
-  assume h1 : [a]_m = [0]_m
-  have h2 : 0 + (-a) = -a := by ring
-  have h3 : a + (-a) = 0 := by ring
-  show [-a]_m = [0]_m from
-    calc [-a]_m
-      _ = [0 + (-a)]_m := by rw [h2]
-      _ = [0]_m + [-a]_m := by rw [add_class]
-      _ = [a]_m + [-a]_m := by rw [h1]
-      _ = [a + (-a)]_m := by rw [add_class]
-      _ = [0]_m := by rw [h3]
-  done
-
-lemma cc_neg_zero_iff_cc_zero (m : Nat) (a : Int) :
-    [-a]_m = [0]_m ↔ [a]_m = [0]_m := by
-  apply Iff.intro _ (cc_neg_zero_of_cc_zero m a)
-  assume h1 : [-a]_m = [0]_m
-  have h2 : [-(-a)]_m = [0]_m := cc_neg_zero_of_cc_zero m (-a) h1
-  have h3 : -(-a) = a := by ring
-  rewrite [h3] at h2
-  show [a]_m = [0]_m from h2
-  done
-
-lemma cc_mod_0 (a : Int) : [a]_0 = a := by rfl
-
-attribute [local implicit_reducible] ZMod  --needed for next lemma
-lemma cc_nat_zero_iff_dvd (m k : Nat) : [k]_m = [0]_m ↔ m ∣ k :=
-  match m with
-    | 0 => by
-      have h : (0 : Int) = (↑(0 : Nat) : Int) := by rfl
-      rewrite [cc_mod_0, cc_mod_0, h, Nat.cast_inj]
-      apply Iff.intro
-      · -- (→)
-        assume h1 : k = 0
-        rewrite [h1]
-        show 0 ∣ 0 from dvd_self 0
-        done
-      · -- (←)
-        assume h1 : 0 ∣ k
-        obtain (c : Nat) (h2 : k = 0 * c) from h1
-        rewrite [h2]
-        ring
-        done
-      done
-    | n + 1 => by
-      rewrite [cc_eq_iff_val_eq, val_nat_eq_mod, val_zero]
-      show k % (n + 1) = 0 ↔ n + 1 ∣ k from
-        Nat.dvd_iff_mod_eq_zero.symm
-      done
-
-lemma cc_zero_iff_dvd (m : Nat) (a : Int) : [a]_m = [0]_m ↔ ↑m ∣ a := by
-  obtain (k : Nat) (h1 : a = ↑k ∨ a = -↑k) from Int.eq_nat_or_neg a
-  by_cases on h1
-  · -- Case 1. h1: a = ↑k
-    rewrite [h1, Int.natCast_dvd_natCast]
-    show [↑k]_m = [0]_m ↔ m ∣ k from cc_nat_zero_iff_dvd m k
-    done
-  · -- Case 2. h1: a = -↑k
-    rewrite [h1, cc_neg_zero_iff_cc_zero, Int.dvd_neg, Int.natCast_dvd_natCast]
-    show [↑k]_m = [0]_m ↔ m ∣ k from cc_nat_zero_iff_dvd m k
-    done
-  done
-
-theorem cc_eq_iff_congr (m : Nat) (a b : Int) :
-    [a]_m = [b]_m ↔ a ≡ b (MOD m) :=
-  calc [a]_m = [b]_m
-    _ ↔ [a - b]_m = [0]_m := cc_eq_iff_sub_zero m a b
-    _ ↔ ↑m ∣ (a - b) := cc_zero_iff_dvd m (a - b)
-    _ ↔ a ≡ b (MOD m) := by rfl
 /- End of fundamental properties of congruence classes -/
 
 lemma mod_nonneg (m : Nat) [NeZero m] (a : Int) : 0 ≤ a % m := by
@@ -1097,10 +994,10 @@ lemma num_rp_below_base {m : Nat} :
     num_rp_below m 0 = 0 := by rfl
 
 lemma num_rp_below_step_rp {m j : Nat} (h : rel_prime m j) :
-    num_rp_below m (j + 1) = (num_rp_below m j) + 1 := if_pos h
+    num_rp_below m (j + 1) = (num_rp_below m j) + 1 := ite_eq_left h
 
 lemma num_rp_below_step_not_rp {m j : Nat} (h : ¬rel_prime m j) :
-    num_rp_below m (j + 1) = num_rp_below m j := if_neg h
+    num_rp_below m (j + 1) = num_rp_below m j := ite_eq_right h
 
 lemma phi_def (m : Nat) : phi m = num_rp_below m m := by rfl
 
@@ -1131,10 +1028,10 @@ lemma prod_inv_iff_inv {m : Nat} {X : ZMod m}
   done
 
 lemma F_rp_def {m i : Nat} (h : rel_prime m i) :
-    F m i = [i]_m := if_pos h
+    F m i = [i]_m := ite_eq_left h
 
 lemma F_not_rp_def {m i : Nat} (h : ¬rel_prime m i) :
-    F m i = [1]_m := if_neg h
+    F m i = [1]_m := ite_eq_right h
 
 lemma prod_seq_base {m : Nat}
     (k : Nat) (f : Nat → ZMod m) : prod_seq 0 k f = [1]_m := by rfl
@@ -1352,7 +1249,7 @@ lemma swap_fst (u v : Nat) : swap u v u = v := by
   define : swap u v u
     --Goal : (if u = u then v else if u = v then u else u) = v
   have h : u = u := by rfl
-  rewrite [if_pos h]
+  rewrite [ite_eq_left h]
   rfl
   done
 
@@ -1360,20 +1257,20 @@ lemma swap_snd (u v : Nat) : swap u v v = u := by
   define : swap u v v
   by_cases h1 : v = u
   · -- Case 1. h1 : v = u
-    rewrite [if_pos h1]
+    rewrite [ite_eq_left h1]
     show v = u from h1
     done
   · -- Case 2. h1 : v ≠ u
-    rewrite [if_neg h1]
+    rewrite [ite_eq_right h1]
     have h2 : v = v := by rfl
-    rewrite [if_pos h2]
+    rewrite [ite_eq_left h2]
     rfl
     done
   done
 
 lemma swap_other {u v i : Nat} (h1 : i ≠ u) (h2 : i ≠ v) : swap u v i = i := by
   define : swap u v i
-  rewrite [if_neg h1, if_neg h2]
+  rewrite [ite_eq_right h1, ite_eq_right h2]
   rfl
   done
 

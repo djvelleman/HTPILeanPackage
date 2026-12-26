@@ -46,7 +46,8 @@ lemma dvd_prime {a p : Nat}
     (h1 : prime p) (h2 : a ∣ p) : a = 1 ∨ a = p := sorry
 
 -- 2.
--- Hints:  Start with apply List.rec.  You may find mul_ne_zero useful
+--Hints:  Start with apply List.rec.
+--You may find mul_ne_zero useful.
 theorem prod_nonzero_nonzero : ∀ (l : List Nat),
     (∀ a ∈ l, a ≠ 0) → prod l ≠ 0 := sorry
 
@@ -145,7 +146,7 @@ theorem congr_iff_mod_eq_Nat (m a b : Nat) [NeZero m] :
 -- 1.
 --Hint:  Use induction.
 --For the base case, compute [a]_m ^ 0 * [1]_m in two ways:
---by Theorem_7_3_6_7, [a] ^ 0 * [1]_m = [a]_m ^ 0
+--by Theorem_7_3_6_7, [a]_m ^ 0 * [1]_m = [a]_m ^ 0
 --by ring, [a]_m ^ 0 * [1]_m = [1]_m.
 lemma Exercise_7_4_5_Int (m : Nat) (a : Int) :
     ∀ (n : Nat), [a]_m ^ n = [a ^ n]_m := sorry

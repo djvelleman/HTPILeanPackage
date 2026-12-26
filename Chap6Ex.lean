@@ -58,7 +58,7 @@ theorem Exercise_6_2_3 {A : Type} (R : BinRel A)
     numElts B n → ∃ (b : A), smallestElt R b B := sorry
 
 -- 6.
---Hint:  First prove that R is reflexive
+--Hint:  First prove that R is reflexive.
 theorem Exercise_6_2_4a {A : Type} (R : BinRel A)
     (h : ∀ (x y : A), R x y ∨ R y x) : ∀ n ≥ 1, ∀ (B : Set A),
     numElts B n → ∃ x ∈ B, ∀ y ∈ B, ∃ (z : A), R x z ∧ R z y := sorry
@@ -69,7 +69,7 @@ theorem Like_Exercise_6_2_16 {A : Type} (f : A → A)
     closed f B → ∀ y ∈ B, ∃ x ∈ B, f x = y := sorry
 
 -- 8.
---Hint:  Use Exercise_6_2_2
+--Hint:  Use Exercise_6_2_2.
 theorem Example_6_2_2 {A : Type} (R : BinRel A)
     (h1 : ∃ (n : Nat), numElts {x : A | x = x} n)
     (h2 : partial_order R) : ∃ (T : BinRel A),
@@ -89,7 +89,7 @@ theorem Exercise_6_3_7b (f : Nat → Real) (c : Real) : ∀ (n : Nat),
 theorem fact_pos : ∀ (n : Nat), fact n ≥ 1 := sorry
 
 -- 4.
---Hint:  Use the theorem fact_pos from the previous exercise
+--Hint:  Use the theorem fact_pos from the previous exercise.
 theorem Exercise_6_3_13a (k : Nat) : ∀ (n : Nat),
     fact (k ^ 2 + n) ≥ k ^ (2 * n) := sorry
 
@@ -121,11 +121,12 @@ theorem Exercise_6_3_16 : ∀ (n : Nat),
 /- Section 6.4 -/
 -- 1.
 --Hint: Use Exercise_6_1_16a1 and Exercise_6_1_16a2
+--from the exercises of Section 6.1.
 lemma sq_even_iff_even (n : Nat) :
     nat_even (n * n) ↔ nat_even n := sorry
 
 -- 2.
---This theorem proves that the square root of 6 is irrational
+--This theorem proves that the square root of 6 is irrational.
 theorem Exercise_6_4_4a :
     ¬∃ (q p : Nat), p * p = 6 * (q * q) ∧ q ≠ 0 := sorry
 
@@ -243,7 +244,7 @@ theorem rep_image2_step {A : Type}
     (f : A → A → A) (n : Nat) (B : Set A) :
     rep_image2 f (n + 1) B = image2 f (rep_image2 f n B) := by rfl
 
---You won't be able to complete this proof
+--You won't be able to complete this proof.
 theorem Exercise_6_5_6 {A : Type} (f : A → A → A) (B : Set A) :
     closed2 f (cumul_image2 f B) := sorry
 

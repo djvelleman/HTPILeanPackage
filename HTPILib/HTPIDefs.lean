@@ -1,4 +1,4 @@
-/- Copyright 2023-2025 Daniel J. Velleman -/
+/- Copyright 2023-2026 Daniel J. Velleman -/
 import Mathlib.Tactic
 
 --Make sure ring tactic doesn't give annoying warning about ring_nf
@@ -44,10 +44,8 @@ theorem not_imp_iff_not_and {p q : Prop} : ¬ (q → p) ↔ ¬ p ∧ q := by
 theorem not_not_iff {p q : Prop} : ¬(¬p ↔ q) ↔ (p ↔ q) := by
   rw [not_iff, Classical.not_not]
 
-@[implicit_reducible]
-def Pred (U : Type) : Type := U → Prop
-@[implicit_reducible]
-def BinRel (U : Type) : Type := Rel U U
+abbrev Pred (U : Type) : Type := U → Prop
+abbrev BinRel (U : Type) : Type := Rel U U
 
 --Definitions of tactics
 section tactic_defs
@@ -57,7 +55,7 @@ open Lean Elab Tactic Expr MVarId
 syntax oneLoc := " at " ident
 syntax colonTerm := " : " term
 syntax withId := " with " ident
-syntax with2Ids := " with " ident (", " ident)?
+syntax with2Ids := " with " ident (ppSpace colGt ident)?
 syntax idOrTerm := ident <|> ("(" term ")")
 syntax idOrTerm?Type := ident <|> ("(" term (" : " term)? ")")
 
@@ -262,7 +260,7 @@ If rep = true, unfold repeatedly.
 Let whnfCore handle everything except unfolding of constants.
 Do all normalization up to first unfolding of a definition; on next call do that unfolding
 -/
---*** Maybe trying to rewrite with Set.mem_iff_mem will do this?
+/- Old version
 def fixElt (e : Expr) (doFix : Bool) : TacticM Expr := do
   if doFix then
     match e with  --if e is "set elt", change to "elt ∈ set"
@@ -286,12 +284,27 @@ def fixElt (e : Expr) (doFix : Bool) : TacticM Expr := do
       | _ => return e
   else
     return e
+-/
+
+def fixElt (e : Expr) (doFix : Bool) : TacticM Expr := do
+  if doFix then
+    match e with  --if e is "(Set.Mem st) elt", change to "elt ∈ st"
+      | app (proj ``Set 0 st) elt =>
+          let ststx ← st.toSyntax
+          let eltstx ← elt.toSyntax
+          let tm ← `(term| $eltstx ∈ $ststx)
+          return (← elabTerm tm (mkSort Level.zero))
+      | _ => return e
+  else
+    return e
 
 --Unfold if possible, else return input.  Input should have no MData.
 partial def unfoldHeadCore (e : Expr) (first rep : Bool) : TacticM Expr := do
+/- Not needed anymore?
   match e with  --Don't unfold {x | p} if not applied to anything
-    | (app (app (const ``setOf _) _) _) => return e
+    | (app (app (const ``Set.ofPred _) _) _) => return e
     | _ => pure ()
+-/
   let (h, args) := getHeadData e
   -- First let e1 = result of one unfolding, or handle negation, or return e
   let e1 ← match h with
@@ -352,7 +365,7 @@ def doHave (n : Name) (form : Expr) (pfstx : Syntax) : TacticM Unit := do
   let goal ← getMainGoal
   let oldtar ← getType goal
   let pf ← elabTermEnsuringType pfstx form
-  let mvarIdNew ← assert goal n form pf
+  let mvarIdNew ← MVarId.assert goal n form pf
   let (_, newGoal) ← intro1P mvarIdNew    --blank is FVarId of new hyp.
   let newtar ← getType newGoal
   if (oldtar != newtar) && (← Meta.isExprDefEq oldtar newtar) then
@@ -811,7 +824,7 @@ def setUpCases (t : Term) (wids : Option With2Ids) : TacticM (Bool × Ident × I
       let id1s := ids.raw[1]
       checkIdUsed `by_cases id1s
       let id1 : Ident := ⟨id1s⟩
-      match ids.raw[2].getArgs[1]? with
+      match ids.raw[2].getArgs[0]? with
         | some id2 =>
           checkIdUsed `by_cases id2
           return (false, id1, ⟨id2⟩)
@@ -831,7 +844,7 @@ def fixCase (clear : Bool) (label : Ident) (g : Name) (c : String) : TacticM Uni
   setUserName (← getMainGoal) (addToName g c)
   doSwap
 
-elab "by_cases" "on" t:term wids:(with2Ids)? : tactic =>
+elab "by_cases" &"on" t:term wids:(with2Ids)? : tactic =>
   withMainContext do
     let e ← exprFromPf t 2
     match (← getPropForm e) with
@@ -1060,7 +1073,7 @@ def doInduc (strong : Bool) : TacticM Unit := do
                 let ih ← Meta.mkForallFVars #[fv1] (← mkArrow v1lv Pv1)
                 Meta.mkForallFVars #[fv] (← mkArrow ih Pv)
               let newgoal ← Meta.mkFreshExprSyntheticOpaqueMVar newtar tag
-              assign goal (mkApp2 (Expr.const ``Nat.strongRec' [Level.zero]) m newgoal)
+              assign goal (mkApp2 (Expr.const ``Nat.strongRec [Level.zero]) m newgoal)
               replaceMainGoal [newgoal.mvarId!]
             else
               let (base, ind, rule) ← Meta.lambdaTelescope m fun fvs Pv => do

@@ -188,7 +188,7 @@ lemma ftt_def {U V : Type} {B : Set V} (f : U → B) (x : U) :
     func_to_type f x = (f x).val := by rfl
 
 lemma fe_elt {U V : Type} {A : Set U} (f : A → V) (v : V) (a : A) :
-    func_extend f v a.val = f a := dif_pos a.property
+    func_extend f v a.val = f a := dite_eq_left a.property
 
 example (U V : Type) (f : U → V) :
     func_to_type (func_to_range f) = f := by rfl
@@ -278,7 +278,7 @@ lemma fe_one_one_on_of_one_one {U V : Type} {A : Set U} {f : A → V}
   done
 
 theorem type_to_type_of_equinum {U V : Type} {A : Set U} {B : Set V}
-    (h : A ∼ B) (v : V) :
+    (v : V) (h : A ∼ B) :
     ∃ (f : U → V), one_one_on f A ∧ image f A = B := by
   obtain (g : A → B) (h1 : one_to_one g ∧ onto g) from h
   set gtt : A → V := func_to_type g
@@ -367,10 +367,10 @@ theorem nonempty_of_pos_numElts {U : Type} {A : Set U} {n : Nat}
 def incr_from (k n : Nat) : Nat := if n < k then n else n + 1
 
 lemma incr_from_lt {k n : Nat} (h : n < k) :
-    incr_from k n = n := if_pos h
+    incr_from k n = n := ite_eq_left h
 
 lemma incr_from_nlt {k n : Nat} (h : ¬n < k) :
-    incr_from k n = n + 1 := if_neg h
+    incr_from k n = n + 1 := ite_eq_right h
 
 lemma incr_from_iff (k n : Nat) : incr_from k n < k ↔ n < k := by
   apply Iff.intro
@@ -486,7 +486,7 @@ theorem remove_one_numElts {U : Type} {A : Set U} {n : Nat} {a : U}
   rewrite [numElts_def] at h1; rewrite [numElts_def]
     --h1 : I (n + 1) ∼ A;  Goal : I n ∼ ↑(A \ {a})
   obtain (f : Nat → U) (h3 : one_one_on f (I (n + 1)) ∧
-    image f (I (n + 1)) = A) from type_to_type_of_equinum h1 a
+    image f (I (n + 1)) = A) from type_to_type_of_equinum a h1
   rewrite [←h3.right] at h2
   obtain (k : Nat) (h4 : k ∈ I (n + 1) ∧ f k = a) from h2
   have h5 : ↑(I (n + 1) \ {k}) ∼ ↑(A \ {a}) :=
